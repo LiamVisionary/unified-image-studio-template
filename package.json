@@ -1,0 +1,19 @@
+{
+  "name": "unified-image-studio-template",
+  "version": "0.1.0",
+  "private": false,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "start": "node src/cli.mjs serve --start --open",
+    "serve": "node src/cli.mjs serve",
+    "status": "node src/cli.mjs status",
+    "doctor": "node src/cli.mjs doctor",
+    "install:macos": "node src/cli.mjs install-macos-app",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+
