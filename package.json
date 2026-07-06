@@ -8,12 +8,16 @@
     "start": "node src/cli.mjs serve --start --open",
     "serve": "node src/cli.mjs serve",
     "status": "node src/cli.mjs status",
+    "repos": "node src/cli.mjs repos",
+    "bootstrap": "node src/cli.mjs bootstrap",
     "doctor": "node src/cli.mjs doctor",
+    "install:launcher": "node src/cli.mjs install-launcher",
     "install:macos": "node src/cli.mjs install-macos-app",
+    "install:linux": "node src/cli.mjs install-linux-launcher",
+    "install:windows": "node src/cli.mjs install-windows-launcher",
     "test": "node --test"
   },
   "engines": {
     "node": ">=20"
   }
 }
-

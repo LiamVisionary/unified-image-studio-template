@@ -4,6 +4,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { loadConfig } from './config.mjs';
+import { bootstrapRepositories, repositoryStatus } from './repository-manager.mjs';
 import { doctor, runAction, status } from './service-manager.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -67,6 +68,17 @@ export function createStudioServer(config = loadConfig()) {
       if (request.method === 'GET' && url.pathname === '/api/doctor') {
         return json(response, { checks: doctor(config) });
       }
+      if (request.method === 'GET' && url.pathname === '/api/repositories') {
+        return json(response, repositoryStatus(config));
+      }
+      if (request.method === 'POST' && url.pathname === '/api/bootstrap') {
+        const body = await readJson(request);
+        const result = bootstrapRepositories(config, {
+          update: Boolean(body.update),
+          install: Boolean(body.install)
+        });
+        return json(response, result, result.ok ? 200 : 500);
+      }
       if (request.method === 'POST' && url.pathname === '/api/action') {
         const body = await readJson(request);
         const result = await runAction(config, body.action);
@@ -90,4 +102,3 @@ export function listen(config = loadConfig()) {
     server.listen(config.port, config.host, () => resolve(server));
   });
 }
-

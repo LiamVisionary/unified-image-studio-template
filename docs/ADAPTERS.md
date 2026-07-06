@@ -31,7 +31,14 @@ Recommended engines:
 - `comfyui`: calls `/api/prompt`, `/queue`, `/history`, `/view`, and `/ws`.
 - `native-mlx`: calls a local Swift/MLX daemon or CLI staging service.
 - `remote-gpu`: calls a private gateway/tunnel endpoint.
+- `windows-local`: wraps a Windows Python/CUDA process through the same job
+  interface.
+- `linux-local`: wraps a Linux Python/CUDA process or container through the same
+  job interface.
 
 Keep secrets in environment variables or OS keychain storage. Do not commit API
 tokens, model weights, generated outputs, or private workflow JSON.
 
+Adapters should not assume one operating system. Put process differences in the
+config command map (`darwin`, `linux`, `win32`) and keep adapter request/response
+shapes the same across platforms.

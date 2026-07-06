@@ -31,7 +31,7 @@ button:hover, a:hover { border-color: var(--accent); }
 h1, h2 { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
-.summary article, .panel, .card {
+.summary article, .panel, .card, .repo {
   border: 1px solid var(--line);
   background: var(--panel);
   border-radius: 8px;
@@ -40,15 +40,18 @@ h1, h2 { margin: 0; }
 .summary span { display: block; color: var(--muted); font-size: 13px; }
 .summary strong { display: block; margin-top: 8px; font-size: 22px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
-.card { display: grid; gap: 12px; }
-.card.online { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
-.card.offline { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.card, .repo { display: grid; gap: 12px; }
+.card.online, .repo.online { border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.card.offline, .repo.offline { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
 .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .card-top span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 8px; color: var(--muted); font-size: 12px; text-transform: capitalize; }
-.card p { margin: 0; color: var(--muted); line-height: 1.45; }
+.card p, .repo p { margin: 0; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
 .meta { display: flex; flex-wrap: wrap; gap: 7px; }
 .meta b, .meta a { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 8px; color: #dbeafe; font-weight: 700; }
 .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+.repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.repo h3 { margin: 0; text-transform: capitalize; }
+.empty { color: var(--muted); margin: 0; }
 pre { margin: 0; max-height: 360px; overflow: auto; white-space: pre-wrap; color: #d8e0ee; line-height: 1.45; }
 @media (max-width: 760px) {
   .top { display: grid; }
@@ -56,4 +59,3 @@ pre { margin: 0; max-height: 360px; overflow: auto; white-space: pre-wrap; color
   .actions button { flex: 1 1 120px; }
   .summary { grid-template-columns: 1fr; }
 }
-

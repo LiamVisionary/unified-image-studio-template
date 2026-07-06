@@ -9,6 +9,7 @@
     "stop": ["echo", "Replace actions.stop with your supervisor command"],
     "restart": ["echo", "Replace actions.restart with your supervisor command"]
   },
+  "repositories": [],
   "services": [
     {
       "id": "gateway",
@@ -47,4 +48,3 @@
     }
   ]
 }
-

@@ -165,11 +165,14 @@ export function stopServices(config) {
 export function doctor(config) {
   const checks = [
     ['config', config.configPath, existsSync(config.configPath)],
-    ['data dir parent', config.dataDir, true]
+    ['data dir parent', config.dataDir, true],
+    ['repositories', `${config.repositories?.length || 0} configured`, true]
   ];
+  for (const repo of config.repositories || []) {
+    checks.push([`${repo.id} repo`, repo.path, existsSync(repo.path)]);
+  }
   for (const service of config.services) {
     if (service.cwd) checks.push([`${service.id} cwd`, service.cwd, existsSync(service.cwd)]);
   }
   return checks.map(([label, value, ok]) => ({ label, value, ok }));
 }
-

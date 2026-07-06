@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { loadConfig } from '../src/config.mjs';
+import { launcherTargets } from '../src/launchers.mjs';
 import { doctor, sanitizeOutput } from '../src/service-manager.mjs';
 
 test('loads the example config', () => {
@@ -8,6 +12,7 @@ test('loads the example config', () => {
   assert.equal(config.name, 'Unified Image Studio');
   assert.equal(config.port, 4888);
   assert.ok(config.services.length >= 4);
+  assert.deepEqual(config.repositories, []);
 });
 
 test('doctor reports config as present', () => {
@@ -22,4 +27,47 @@ test('sanitizes tailnet IPs and query tokens', () => {
   const text = sanitizeOutput(`http://${tailnetLikeHost}:8788/?token=${secretLikeValue}`);
   assert.equal(text.includes(tailnetLikeHost), false);
   assert.equal(text.includes(secretLikeValue), false);
+});
+
+test('loads platform-specific commands and repositories', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'studio-config-'));
+  const configPath = join(dir, 'studio.config.json');
+  writeFileSync(configPath, JSON.stringify({
+    name: 'Cross Platform Studio',
+    repositories: [
+      {
+        id: 'comfyui',
+        url: 'https://example.com/comfyui.git',
+        ref: 'main',
+        path: 'vendor/ComfyUI',
+        install: {
+          win32: [['python', '-m', 'pip', 'install', '-r', 'requirements.txt']],
+          default: [['python3', '-m', 'pip', 'install', '-r', 'requirements.txt']]
+        }
+      }
+    ],
+    services: [
+      {
+        id: 'comfyui',
+        cwd: 'vendor/ComfyUI',
+        start: {
+          win32: ['python', 'main.py'],
+          default: ['python3', 'main.py']
+        }
+      }
+    ]
+  }));
+
+  const config = loadConfig(configPath, { platform: 'win32' });
+  assert.deepEqual(config.services[0].start, ['python', 'main.py']);
+  assert.equal(config.services[0].cwd, join(dir, 'vendor/ComfyUI'));
+  assert.equal(config.repositories[0].path, join(dir, 'vendor/ComfyUI'));
+  assert.deepEqual(config.repositories[0].install[0], ['python', '-m', 'pip', 'install', '-r', 'requirements.txt']);
+});
+
+test('computes launcher targets for the three desktop platforms', () => {
+  const config = loadConfig(new URL('../studio.config.example.json', import.meta.url).pathname);
+  assert.equal(launcherTargets(config, 'darwin').kind, 'macos-app');
+  assert.equal(launcherTargets(config, 'linux').kind, 'linux-desktop');
+  assert.equal(launcherTargets(config, 'win32').kind, 'windows-cmd');
 });

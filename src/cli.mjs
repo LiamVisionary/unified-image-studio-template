@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, chmodSync } from 'node:fs';
-import { join } from 'node:path';
-import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.mjs';
+import { installLauncher } from './launchers.mjs';
+import { bootstrapRepositories, repositoryStatus } from './repository-manager.mjs';
 import { doctor, runAction, status } from './service-manager.mjs';
 import { listen } from './server.mjs';
 
@@ -35,36 +35,13 @@ async function serve(args) {
   if (args.includes('--open')) openUrl(url);
 }
 
-async function installMacApp(args) {
+async function installPlatformLauncher(args, platform = process.platform) {
   const config = loadFromArgs(args);
-  const appName = `${config.name}.app`;
-  const appDir = join(os.homedir(), 'Applications', appName);
-  const contentsDir = join(appDir, 'Contents');
-  const macosDir = join(contentsDir, 'MacOS');
-  mkdirSync(macosDir, { recursive: true });
-  const executable = join(macosDir, config.name);
-  const configArg = config.configPath ? ` --config "${config.configPath}"` : '';
-  writeFileSync(executable, `#!/bin/zsh
-export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
-cd "${process.cwd()}"
-exec /usr/bin/env node "${join(process.cwd(), 'src/cli.mjs')}" serve --start --open${configArg}
-`);
-  chmodSync(executable, 0o755);
-  writeFileSync(join(contentsDir, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleExecutable</key><string>${config.name}</string>
-  <key>CFBundleIdentifier</key><string>app.unified-image-studio.local</string>
-  <key>CFBundleName</key><string>${config.name}</string>
-  <key>CFBundleDisplayName</key><string>${config.name}</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
-</dict>
-</plist>
-`);
-  console.log(`Installed ${config.name}.app at ${appDir}`);
+  if (platform !== process.platform) {
+    throw new Error(`Cannot install a ${platform} launcher while running on ${process.platform}`);
+  }
+  const target = installLauncher(config, platform);
+  console.log(JSON.stringify(target, null, 2));
 }
 
 async function main() {
@@ -84,13 +61,28 @@ async function main() {
     for (const check of checks) console.log(`${check.ok ? 'ok ' : 'miss'} ${check.label}: ${check.value}`);
     return;
   }
-  if (command === 'install-macos-app') return installMacApp(args);
-  console.log(`Usage: node src/cli.mjs <serve|status|start|stop|restart|doctor|install-macos-app> [--config path]`);
+  if (command === 'repos') {
+    console.log(JSON.stringify(repositoryStatus(config), null, 2));
+    return;
+  }
+  if (command === 'bootstrap') {
+    console.log(JSON.stringify(bootstrapRepositories(config, {
+      update: args.includes('--update'),
+      install: args.includes('--install')
+    }), null, 2));
+    return;
+  }
+  if (command === 'install-launcher') return installPlatformLauncher(args);
+  if (command === 'install-macos-app') return installPlatformLauncher(args, 'darwin');
+  if (command === 'install-linux-launcher') return installPlatformLauncher(args, 'linux');
+  if (command === 'install-windows-launcher') return installPlatformLauncher(args, 'win32');
+  console.log(`Usage: node src/cli.mjs <serve|status|start|stop|restart|doctor|repos|bootstrap|install-launcher> [--config path]`);
   process.exitCode = 1;
 }
 
-main().catch((error) => {
-  console.error(error.stack || error.message || String(error));
-  process.exitCode = 1;
-});
-
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(error.stack || error.message || String(error));
+    process.exitCode = 1;
+  });
+}
