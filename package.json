@@ -11,6 +11,7 @@
     "repos": "node src/cli.mjs repos",
     "bootstrap": "node src/cli.mjs bootstrap",
     "doctor": "node src/cli.mjs doctor",
+    "setup:ltx23-eros": "node scripts/install-civitai-workflow.mjs --manifest manifests/civitai/ltx23-eros-anchor.json",
     "install:launcher": "node src/cli.mjs install-launcher",
     "install:macos": "node src/cli.mjs install-macos-app",
     "install:linux": "node src/cli.mjs install-linux-launcher",

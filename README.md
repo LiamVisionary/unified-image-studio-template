@@ -105,6 +105,24 @@ Commands can be platform-specific:
 }
 ```
 
+Services can also define environment variables. Use a flat map for all
+platforms, a platform map for the whole service, or platform maps on individual
+values:
+
+```json
+{
+  "env": {
+    "darwin": {
+      "ZIMG_ACCELERATOR_PROFILE": "apple-silicon",
+      "ZIMG_ENABLE_APPLE_SILICON_OPTIMIZATIONS": "1"
+    },
+    "win32": {
+      "ZIMG_ACCELERATOR_PROFILE": "cuda"
+    }
+  }
+}
+```
+
 Use `repositories` when you want this repo to clone external pieces:
 
 ```json
@@ -133,6 +151,54 @@ npm run bootstrap -- --install
 runs the install commands you configured for each repo.
 
 See `examples/comfyui-local.config.json` for a minimal dynamic ComfyUI install.
+See `examples/ltx23-eros-anchor.config.json` for an LTX 2.3 workflow profile
+that keeps Apple Silicon `--use-quad-cross-attention` and Windows CUDA launch
+paths separate.
+
+## Civitai Workflow Manifests
+
+This repo includes a manifest installer for the Civitai.red workflow archive:
+
+```text
+ComfyUI LTX2.3 Eros Anchor Video Generation
+model 2667355, version 2995139, file 2874732
+```
+
+Install or refresh the workflow archive through the local Civitai downloader
+endpoint:
+
+```bash
+npm run setup:ltx23-eros
+```
+
+If the archive is already present in your ComfyUI `models/Workflows` folder,
+reuse it and install the declared custom nodes:
+
+```bash
+npm run setup:ltx23-eros -- --skip-download --install-nodes
+```
+
+The installer extracts the editor-format workflow to:
+
+```text
+~/comfy/ComfyUI/workflows/civitai/ltx23-eros-anchor/ltx23-eros-anchor.editor.json
+```
+
+It also checks the running ComfyUI `/object_info` endpoint, reports missing
+runtime node classes, and reports required model files. Large Hugging Face model
+weights are declared in `manifests/civitai/ltx23-eros-anchor.json`, but are only
+downloaded when explicitly requested. This command downloads required weights:
+
+```bash
+npm run setup:ltx23-eros -- --skip-download --download-models
+```
+
+Add `--download-optional-models` to include optional model files.
+
+That model step is large: the primary `10Eros_v1-fp8mixed_learned.safetensors`
+checkpoint is about 29 GB before the text encoder, upscaler, VAE, and LoRA
+files. The Civitai workflow archive itself is small and is downloaded via the
+existing downloader endpoint.
 
 ## Scripts
 
@@ -144,6 +210,7 @@ npm run repos          # print configured repository status
 npm run bootstrap      # clone configured repositories
 npm run doctor         # check config and paths
 npm run install:launcher # create a launcher for the current OS
+npm run setup:ltx23-eros # install/check the LTX 2.3 Eros Anchor workflow
 npm test              # run template tests
 ```
 

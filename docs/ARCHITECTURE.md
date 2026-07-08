@@ -44,6 +44,7 @@ Each service can define:
 - `url`
 - `healthUrl`
 - `cwd`
+- `env`
 - `start`
 - `stop`
 
@@ -67,6 +68,28 @@ or platform maps:
   "default": ["python", "main.py"]
 }
 ```
+
+Service `env` can be a flat object, a platform object, or a flat object with
+platform-specific values. The selected values are merged into the spawned
+process environment:
+
+```json
+{
+  "env": {
+    "darwin": {
+      "ZIMG_ACCELERATOR_PROFILE": "apple-silicon"
+    },
+    "win32": {
+      "ZIMG_ACCELERATOR_PROFILE": "cuda"
+    }
+  }
+}
+```
+
+For Apple Silicon ComfyUI profiles, keep MLX/native sidecar concerns in the
+gateway or sidecar services and use ComfyUI-specific launch flags such as
+`--use-quad-cross-attention` on the Darwin command. Windows launch commands
+remain independent through the `win32` branch.
 
 ## Repository Contract
 
@@ -92,6 +115,19 @@ This gives forks three packaging options:
 - Dynamically clone sources into `vendor/` from the manifest.
 - Replace the manifest with git submodules or release artifacts for stricter
   product builds.
+
+## Workflow Manifests
+
+Workflow installers live under `scripts/`, with declarative manifests under
+`manifests/`. The Civitai installer downloads workflow archives through the
+configured local downloader endpoint, extracts editor-format workflow JSON into
+the target ComfyUI checkout, checks `/object_info` for missing runtime node
+classes, and reports model files under `ComfyUI/models`.
+
+Model weights stay out of git. Manifests may declare direct model URLs and sizes,
+but downloads are explicit so public forks can decide whether to pull large
+checkpoints locally, package them separately, or leave them to a fleet-specific
+model manager.
 
 ## What To Customize
 

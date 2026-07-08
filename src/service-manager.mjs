@@ -97,6 +97,10 @@ export function runActionCommand(config, action) {
   };
 }
 
+function environmentForService(service) {
+  return { ...process.env, ...(service.env || {}) };
+}
+
 export async function runAction(config, action) {
   if (!['start', 'stop', 'restart'].includes(action)) {
     return { ok: false, code: 1, stdout: '', stderr: `Unsupported action: ${action}` };
@@ -126,7 +130,7 @@ export function startServices(config) {
       cwd: service.cwd || process.cwd(),
       detached: true,
       stdio: 'ignore',
-      env: process.env
+      env: environmentForService(service)
     });
     child.unref();
     state.pids[service.id] = child.pid;
@@ -146,7 +150,7 @@ export function stopServices(config) {
         cwd: service.cwd || process.cwd(),
         encoding: 'utf8',
         timeout: 60000,
-        env: process.env
+        env: environmentForService(service)
       });
       results.push(`${service.id}: stop command ${result.status === 0 ? 'ok' : 'failed'}`);
       continue;

@@ -5,6 +5,7 @@ import os from 'node:os';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = resolve(__dirname, '..');
+const platformKeys = new Set(['darwin', 'macos', 'linux', 'win32', 'windows', 'default']);
 
 export function defaultConfigPath() {
   if (process.env.STUDIO_CONFIG) return resolve(process.env.STUDIO_CONFIG);
@@ -42,6 +43,33 @@ export function resolveCommand(value, platform = process.platform) {
     return resolveCommand(selected, platform);
   }
   return undefined;
+}
+
+function platformSelection(value, platform = process.platform) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  return value[platform]
+    || (platform === 'darwin' ? value.macos : undefined)
+    || (platform === 'win32' ? value.windows : undefined)
+    || value.default;
+}
+
+function isPlatformMap(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length > 0 && keys.every((key) => platformKeys.has(key));
+}
+
+export function resolveEnvMap(value, platform = process.platform) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const selected = isPlatformMap(value) ? platformSelection(value, platform) : value;
+  if (!selected || typeof selected !== 'object' || Array.isArray(selected)) return {};
+  return Object.fromEntries(Object.entries(selected)
+    .map(([key, envValue]) => {
+      const resolved = isPlatformMap(envValue) ? platformSelection(envValue, platform) : envValue;
+      if (resolved === undefined || resolved === null) return null;
+      return [key, expandValue(String(resolved))];
+    })
+    .filter(Boolean));
 }
 
 export function resolveCommandList(value, platform = process.platform) {
@@ -95,6 +123,7 @@ export function loadConfig(configPath = defaultConfigPath(), options = {}) {
   config.services = config.services.map((service) => ({
     ...service,
     cwd: service.cwd ? expandPath(service.cwd, baseDir) : undefined,
+    env: resolveEnvMap(service.env, platform),
     start: resolveCommand(service.start, platform),
     stop: resolveCommand(service.stop, platform)
   }));

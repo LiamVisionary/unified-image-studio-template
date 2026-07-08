@@ -65,6 +65,75 @@ test('loads platform-specific commands and repositories', () => {
   assert.deepEqual(config.repositories[0].install[0], ['python', '-m', 'pip', 'install', '-r', 'requirements.txt']);
 });
 
+test('loads platform-specific service environment', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'studio-config-env-'));
+  const configPath = join(dir, 'studio.config.json');
+  writeFileSync(configPath, JSON.stringify({
+    services: [
+      {
+        id: 'comfyui',
+        env: {
+          darwin: {
+            ZIMG_ACCELERATOR_PROFILE: 'apple-silicon',
+            ZIMG_ENABLE_APPLE_SILICON_OPTIMIZATIONS: 1
+          },
+          win32: {
+            ZIMG_ACCELERATOR_PROFILE: 'cuda'
+          }
+        }
+      },
+      {
+        id: 'native',
+        env: {
+          COMMON_FLAG: '1',
+          PROFILE_FLAG: {
+            darwin: 'mlx',
+            win32: 'cuda',
+            default: 'cpu'
+          }
+        }
+      },
+      {
+        id: 'literal',
+        env: {
+          default: 'kept-as-env-var',
+          PROFILE_FLAG: {
+            win32: 'cuda',
+            default: 'cpu'
+          }
+        }
+      }
+    ]
+  }));
+
+  const macConfig = loadConfig(configPath, { platform: 'darwin' });
+  assert.deepEqual(macConfig.services[0].env, {
+    ZIMG_ACCELERATOR_PROFILE: 'apple-silicon',
+    ZIMG_ENABLE_APPLE_SILICON_OPTIMIZATIONS: '1'
+  });
+  assert.deepEqual(macConfig.services[1].env, {
+    COMMON_FLAG: '1',
+    PROFILE_FLAG: 'mlx'
+  });
+  assert.deepEqual(macConfig.services[2].env, {
+    default: 'kept-as-env-var',
+    PROFILE_FLAG: 'cpu'
+  });
+
+  const winConfig = loadConfig(configPath, { platform: 'win32' });
+  assert.deepEqual(winConfig.services[0].env, {
+    ZIMG_ACCELERATOR_PROFILE: 'cuda'
+  });
+  assert.deepEqual(winConfig.services[1].env, {
+    COMMON_FLAG: '1',
+    PROFILE_FLAG: 'cuda'
+  });
+  assert.deepEqual(winConfig.services[2].env, {
+    default: 'kept-as-env-var',
+    PROFILE_FLAG: 'cuda'
+  });
+});
+
 test('computes launcher targets for the three desktop platforms', () => {
   const config = loadConfig(new URL('../studio.config.example.json', import.meta.url).pathname);
   assert.equal(launcherTargets(config, 'darwin').kind, 'macos-app');
