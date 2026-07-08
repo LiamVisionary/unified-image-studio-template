@@ -121,8 +121,9 @@ This gives forks three packaging options:
 Workflow installers live under `scripts/`, with declarative manifests under
 `manifests/`. The Civitai installer downloads workflow archives through the
 configured local downloader endpoint, extracts editor-format workflow JSON into
-the target ComfyUI checkout, checks `/object_info` for missing runtime node
-classes, and reports model files under `ComfyUI/models`.
+the target ComfyUI checkout, applies declared local compatibility patches, checks
+`/object_info` for missing runtime node classes, and reports model files under
+`ComfyUI/models`.
 
 Model weights stay out of git. Manifests may declare direct model URLs and sizes,
 but downloads are explicit so public forks can decide whether to pull large

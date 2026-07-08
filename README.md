@@ -185,9 +185,12 @@ The installer extracts the editor-format workflow to:
 ```
 
 It also checks the running ComfyUI `/object_info` endpoint, reports missing
-runtime node classes, and reports required model files. Large Hugging Face model
-weights are declared in `manifests/civitai/ltx23-eros-anchor.json`, but are only
-downloaded when explicitly requested. This command downloads required weights:
+runtime node classes, applies declared local compatibility patches, and reports
+required model files. On Apple Silicon, the LTX profile applies the tracked
+KJNodes LTX2 LoRA bypass patch so repeated LoRA weight repatching stays on the
+ComfyUI MPS fast path. Large Hugging Face model weights are declared in
+`manifests/civitai/ltx23-eros-anchor.json`, but are only downloaded when
+explicitly requested. This command downloads required weights:
 
 ```bash
 npm run setup:ltx23-eros -- --skip-download --download-models

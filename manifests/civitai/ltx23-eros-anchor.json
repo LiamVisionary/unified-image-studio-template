@@ -113,6 +113,15 @@
       "frontendOnly": true
     }
   ],
+  "patches": [
+    {
+      "directory": "comfyui-kjnodes",
+      "file": "patches/comfyui-kjnodes/ltx2-lora-bypass-mps.patch",
+      "description": "Use ComfyUI bypass LoRA injections for LTX2 LoRAs on Apple Silicon MPS instead of repeatedly repatching model weights.",
+      "unidiffZero": true,
+      "platforms": ["darwin"]
+    }
+  ],
   "modelDependencies": [
     {
       "folder": "checkpoints",
@@ -179,6 +188,7 @@
   "notes": [
     "The workflow archive is public Civitai metadata for model 2667355/version 2995139 and is installed through the existing local downloader endpoint.",
     "The RTXVideoSuperResolution node is optional and Windows/NVIDIA-oriented; Apple Silicon setups should keep that workflow group disabled or remove it.",
+    "On Apple Silicon, the installer applies a KJNodes LTX2 LoRA bypass patch so the workflow follows the existing ComfyUI MPS weight-adapter fast path.",
     "Large model files are declared but not downloaded unless the installer is run with --download-models."
   ]
 }

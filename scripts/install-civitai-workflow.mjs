@@ -5,6 +5,10 @@ import { dirname, join, resolve, basename, extname } from 'node:path';
 import os from 'node:os';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(__dirname, '..');
 
 function usage() {
   return `Usage: node scripts/install-civitai-workflow.mjs --manifest manifests/civitai/ltx23-eros-anchor.json [options]
@@ -50,6 +54,13 @@ function expandHome(value) {
     .replaceAll('${HOME}', os.homedir())
     .replaceAll('$HOME', os.homedir())
     .replaceAll('%USERPROFILE%', process.env.USERPROFILE || os.homedir());
+}
+
+function repoPath(value) {
+  const expanded = expandHome(value);
+  return resolve(expanded.startsWith('/') || /^[A-Za-z]:[\\/]/.test(expanded)
+    ? expanded
+    : join(repoRoot, expanded));
 }
 
 function readJson(path) {
@@ -295,6 +306,57 @@ function installNodeDependencies(manifest, args, python) {
   return results;
 }
 
+function applyManifestPatches(manifest, args) {
+  const customNodesDir = join(args.comfyDir, 'custom_nodes');
+  const results = [];
+  for (const patch of manifest.patches || []) {
+    if (!platformMatches(patch, args.platform)) continue;
+    const directory = patch.directory || patch.targetDirectory;
+    const patchFile = patch.file || patch.path;
+    const target = directory ? join(customNodesDir, directory) : args.comfyDir;
+    const patchPath = patchFile ? repoPath(patchFile) : '';
+    const result = {
+      directory: directory || '.',
+      patch: patchFile || '',
+      path: target,
+      description: patch.description || ''
+    };
+
+    if (!patchPath || !pathExists(patchPath)) {
+      result.status = 'missing-patch';
+      results.push(result);
+      continue;
+    }
+    if (!pathExists(target)) {
+      result.status = 'missing-target';
+      results.push(result);
+      continue;
+    }
+
+    const applyFlags = patch.unidiffZero ? ['--unidiff-zero'] : [];
+    const reverseCheck = run(['git', 'apply', ...applyFlags, '--reverse', '--check', patchPath], target, 120000);
+    if (reverseCheck.ok) {
+      result.status = 'present';
+      results.push(result);
+      continue;
+    }
+
+    const check = run(['git', 'apply', ...applyFlags, '--check', patchPath], target, 120000);
+    result.check = check;
+    if (!check.ok) {
+      result.status = 'error';
+      results.push(result);
+      continue;
+    }
+
+    const applied = run(['git', 'apply', ...applyFlags, patchPath], target, 120000);
+    result.apply = applied;
+    result.status = applied.ok ? 'applied' : 'error';
+    results.push(result);
+  }
+  return results;
+}
+
 function modelPath(comfyDir, dep) {
   const rel = String(dep.relativePath || dep.name || '').replaceAll('\\', '/');
   return join(comfyDir, 'models', dep.folder, rel);
@@ -360,6 +422,14 @@ function printHuman(report) {
       console.log(`  ${item.status.padEnd(9)} ${item.directory}`);
     }
   }
+  if (report.patches.length) {
+    console.log('\nPatches:');
+    for (const item of report.patches) {
+      console.log(`  ${item.status.padEnd(13)} ${item.directory} ${item.description}`.trimEnd());
+      if (item.status === 'error' && item.check?.stderr) console.log(`    ${item.check.stderr.trim()}`);
+      if (item.status === 'error' && item.apply?.stderr) console.log(`    ${item.apply.stderr.trim()}`);
+    }
+  }
   if (report.nodeCheck.skipped) {
     console.log(`\nNode check skipped: ${report.nodeCheck.skipped}`);
   } else {
@@ -405,6 +475,7 @@ async function main() {
   }, null, 2));
 
   const nodeInstalls = installNodeDependencies(manifest, args, python);
+  const patches = applyManifestPatches(manifest, args);
   const models = await checkModelDependencies(manifest, args);
   const classes = [...new Set(workflowFiles.flatMap((file) => workflowClasses(file)))].sort();
   const objectMap = await objectInfo(args.comfyUrl);
@@ -412,16 +483,18 @@ async function main() {
   const restartRequired = nodeInstalls.some((item) => item.status === 'installed');
   const missingRequiredModels = models.filter((item) => item.required && !item.present);
   const missingRequiredNodes = nodeCheck.missing?.filter((item) => !item.optional).map((item) => item.class) || [];
+  const failedPatches = patches.filter((item) => item.status === 'error' || item.status === 'missing-patch' || item.status === 'missing-target');
 
   const report = {
-    ok: missingRequiredModels.length === 0 && missingRequiredNodes.length === 0 && !restartRequired,
+    ok: missingRequiredModels.length === 0 && missingRequiredNodes.length === 0 && failedPatches.length === 0 && !restartRequired,
     workflowInstalled: true,
-    runtimeReady: missingRequiredModels.length === 0 && missingRequiredNodes.length === 0 && !restartRequired,
+    runtimeReady: missingRequiredModels.length === 0 && missingRequiredNodes.length === 0 && failedPatches.length === 0 && !restartRequired,
     id: manifest.id,
     archivePath,
     workflowFiles,
     metadataPath,
     nodeInstalls,
+    patches,
     nodeCheck,
     models,
     restartRequired,
