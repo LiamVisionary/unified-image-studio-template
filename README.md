@@ -170,5 +170,4 @@ Avoid putting these in git:
 
 ## License
 
-License is intentionally left as `UNLICENSED` in `package.json` until you choose
-the distribution terms for your fork.
+MIT. See `LICENSE`.
