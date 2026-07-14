@@ -9,7 +9,7 @@ import { doctor, sanitizeOutput } from '../src/service-manager.mjs';
 
 test('loads the example config', () => {
   const config = loadConfig(new URL('../studio.config.example.json', import.meta.url).pathname);
-  assert.equal(config.name, 'Unified Image Studio');
+  assert.equal(config.name, 'Unified Media Studio');
   assert.equal(config.port, 4888);
   assert.ok(config.services.length >= 4);
   assert.deepEqual(config.repositories, []);

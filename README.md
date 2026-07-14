@@ -1,6 +1,6 @@
-# Unified Image Studio Template
+# Unified Media Studio Template
 
-A small, configurable starter repo for shipping one local image-generation app
+A small, configurable starter repo for shipping one local media-generation app
 that supervises multiple internal services: ComfyUI, a gateway/API, a mobile
 workflow UI, model managers, and native sidecars.
 
@@ -57,7 +57,7 @@ Install a local launcher for your current OS:
 npm run install:launcher
 ```
 
-On macOS this creates `~/Applications/Unified Image Studio.app`. On Linux it
+On macOS this creates `~/Applications/Unified Media Studio.app`. On Linux it
 creates a `.desktop` launcher plus a shell command under `~/.local`. On Windows
 it creates a Start Menu `.cmd` launcher.
 
@@ -219,7 +219,7 @@ npm test              # run template tests
 
 ## Repository Goals
 
-This repo is for people who want to build their own unified image studio without
+This repo is for people who want to build their own unified media studio without
 starting from a private one-off script.
 
 Good modifications:

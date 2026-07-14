@@ -109,7 +109,7 @@ export function loadConfig(configPath = defaultConfigPath(), options = {}) {
   const baseDir = dirname(absolutePath);
   const platform = options.platform || process.platform;
   const config = {
-    name: raw.name || 'Unified Image Studio',
+    name: raw.name || 'Unified Media Studio',
     host: raw.host || '127.0.0.1',
     port: Number(process.env.STUDIO_PORT || raw.port || 4888),
     openUrl: raw.openUrl || `http://${raw.host || '127.0.0.1'}:${Number(process.env.STUDIO_PORT || raw.port || 4888)}`,

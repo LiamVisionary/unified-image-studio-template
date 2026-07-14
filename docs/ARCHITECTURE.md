@@ -1,6 +1,6 @@
 # Architecture
 
-The template separates the reusable "studio wrapper" from any particular image
+The template separates the reusable "studio wrapper" from any particular media
 stack.
 
 ## Layers
@@ -21,7 +21,7 @@ stack.
 
 ```text
 User
-  -> Unified Image Studio dashboard
+  -> Unified Media Studio dashboard
     -> /api/status
     -> /api/repositories
     -> /api/bootstrap

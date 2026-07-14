@@ -1,5 +1,5 @@
 {
-  "name": "Unified Image Studio",
+  "name": "Unified Media Studio",
   "host": "127.0.0.1",
   "port": 4888,
   "openUrl": "http://127.0.0.1:4888",
@@ -20,8 +20,8 @@
     },
     {
       "id": "backend",
-      "name": "Private Image API",
-      "role": "Generation API, history, output serving, workflow recovery",
+      "name": "Private Media API",
+      "role": "Image/video generation API, history, output serving, workflow recovery",
       "healthUrl": "http://127.0.0.1:8787/healthz",
       "url": "http://127.0.0.1:8787"
     },

@@ -78,7 +78,7 @@ async function loadStatus() {
 }
 
 async function action(name) {
-  if (name === 'stop' && !window.confirm('Stop the configured image studio stack?')) return;
+  if (name === 'stop' && !window.confirm('Stop the configured media studio stack?')) return;
   log(`${name} requested`);
   const data = await jsonFetch('/api/action', {
     method: 'POST',

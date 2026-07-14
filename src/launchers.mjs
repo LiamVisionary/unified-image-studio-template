@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import os from 'node:os';
 
 function safeName(name) {
-  return String(name || 'Unified Image Studio').replace(/[<>:"/\\|?*\x00-\x1F]/g, '-').trim() || 'Unified Image Studio';
+  return String(name || 'Unified Media Studio').replace(/[<>:"/\\|?*\x00-\x1F]/g, '-').trim() || 'Unified Media Studio';
 }
 
 function slugName(name) {
-  return safeName(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unified-image-studio';
+  return safeName(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unified-media-studio';
 }
 
 function shellQuote(value) {
@@ -83,7 +83,7 @@ exec /usr/bin/env node ${shellQuote(cliPath)} ${args.map(shellQuote).join(' ')}
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>${xmlEscape(config.name)}</string>
-  <key>CFBundleIdentifier</key><string>app.unified-image-studio.local</string>
+  <key>CFBundleIdentifier</key><string>app.unified-media-studio.local</string>
   <key>CFBundleName</key><string>${xmlEscape(config.name)}</string>
   <key>CFBundleDisplayName</key><string>${xmlEscape(config.name)}</string>
   <key>CFBundlePackageType</key><string>APPL</string>
